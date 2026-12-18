@@ -5432,3 +5432,90 @@ il pezzo 4; il lancio; il conteggio Google e Meta sul sito vero; l'URL degli ann
   `banner-cookie-prima-del-rebase`, da cancellare.
 * **I due file `sql/` non tracciati** (`20260901_…`, `20261106_…`).
 * **Il messaggio di rimborso nel pannello** quando l'annullamento rimborsa.
+
+### 49u) Dopo il lancio: foto, data nel pannello, prezzi combo, Storeden, annunci e la chiusura dell'11.2 (24/11-17/12/2026)
+
+**1. Foto dei Roll nel menu (24/11).** Andrea ha deciso punto per punto: foto
+piccola e quadrata a sinistra, descrizione che sale accanto, meccanismo valido per
+qualsiasi articolo, senza foto la scheda resta com'era, si parte dai Roll e il
+caricamento dal pannello va in coda. Code ha ritagliato una per una le 8 foto
+dalla cartella del 05/11, le ha messe in `public/menu/` in tre misure, e ha
+scritto la scheda e il file SQL di collegamento; Andrea ha lanciato il file, il
+compagno di ragionamento ha fatto la prova a schermo in locale, Andrea quella dal
+telefono. Commit `6b76c98` e `f98c495` (spec §34-35 v100). Trovato strada facendo:
+nel database «Il turco» ha la t minuscola, e i Roll sono 8 (c'è Il Siriano).
+
+**2. La data nelle schede del pannello (28/11).** Per ricostruire le vendite.
+Formato «sab 28/11 19:15» in tutte le schede, commit `317e5e8`, provato da Andrea
+sul pannello vero (spec §52-56 v100). Il rimborso di prova KM-0050 (1,50 €) è
+stato fatto a mano su Stripe: l'avviso nella scheda resta.
+
+**3. Menu Combo a 14 € e 17 € (29/11).** Fatto da Andrea in un'altra sessione con
+Code, commit `6361368` (spec §25 v100). Il file ha rivelato che Il Siriano non ha
+un prezzo combo.
+
+**4. Storeden e annunci (23/11-17/12).** Il sito principale è rimasto giù per un
+guasto di Storeden fino al 26/11. Sitelink in pausa e poi riattivati, ricorso del
+28/11 andato a buon fine, scheda Google tornata al sito principale, un secondo
+annuncio portato sul sito ordini. Al 17/12: tutto idoneo, budget a 4 €/giorno, e
+**il primo ordine attribuito a un annuncio** (67 €). Tutto fatto dal compagno di
+ragionamento dal Chrome con l'account del locale, su richiesta esplicita di Andrea
+per ogni modifica (spec §65b v100).
+
+**5. La prima cancellazione automatica e l'11.2 (1/12-17/12).** Il promemoria del
+1/12 è scattato, ma il controllo è stato fatto il 17/12: cancellazioni il 1/12 e
+il 13/12, tutte le notti ok. La parte legale ha chiuso la verifica il 17/12,
+chiedendo di mantenere la procedura manuale e di conservare l'estratto del
+registro, che ora è in spec §69 v100.
+
+**6. Documenti.** Il 17/12 le copie di lavoro di spec e handoff non c'erano più
+nello spazio del compagno di ragionamento: sono state riprese dal repository
+tramite Code e verificate per impronta prima di scrivere la v100 / 49u.
+
+**ez. ⚠️ UN FATTO DI CALENDARIO SCRITTO A MEMORIA IN UN COMANDO.** *(da 49u)* Nel
+comando per la data nel pannello ho scritto «lun 01/12»: il 1/12/2026 è martedì.
+Code se n'è accorto e ha seguito il calendario vero. **Rimedio: ogni data con il
+giorno della settimana, in un comando o in un esempio per le prove, si calcola,
+non si ricorda.**
+
+**fa. ⚠️ HO LETTO LO STATO DELLA CAMPAGNA COME SE FOSSE QUELLO DEGLI ANNUNCI.**
+*(da 49u)* Su Google Ads la campagna diceva «Idoneo» mentre un annuncio era «Non
+approvato», e la pagina Annunci aveva un filtro che nascondeva il secondo gruppo.
+**Rimedio: su Google Ads si guarda la pagina Annunci senza filtri, una riga per
+annuncio, con URL finale e stato.**
+
+**fb. ⚠️ I FILE DI LAVORO DEL COMPAGNO DI RAGIONAMENTO NON SONO DURATURI.** *(da
+49u)* Le copie della v99 e gli script con cui era stata costruita sono spariti con
+lo spazio di lavoro. **Rimedio: la fonte è sempre il repository; prima di
+scrivere una versione nuova si riprendono i documenti dal progetto e si controlla
+l'impronta.**
+
+#### L'elenco delle cose aperte, aggiornato
+
+*Sostituisce l'elenco di 49t.* **Chiusi:** il controllo del 1/12 e il punto 11.2;
+i sitelink e gli annunci dopo il guasto di Storeden; la scheda Google; la colonna
+`righe_cancellate`; i rami locali (cancellati il 23/11, resta solo `main`); il
+primo controllo delle conversioni Google.
+
+* **Il Siriano nel Menu Combo:** non ha una riga in `combo_pricing`. Verificare sul
+  sito e decidere se aggiungerlo, e a che prezzo.
+* **Foto:** caricamento dal pannello staff; foto delle altre categorie; prima, il
+  pulsante «+ Aggiungi» che esce di 10 px con la foto.
+* **Storico:** il prezzo che va a capo o sporge; l'avviso di rimborso che resta
+  dopo un rimborso fatto a mano.
+* **Google Ads:** l'avviso «Proteggi il tuo account»; confermare il budget a
+  4 €/giorno; rivedere le conversioni fra qualche settimana.
+* **Meta:** verifica del dominio e lista dei consentiti; ricontrollare la
+  certificazione DPF («in revisione» il 23/11).
+* **Parere di un avvocato dopo il lancio (23a)** — interno, mai nel testo pubblicato.
+* **Registro di manutenzione:** la riga 36 (5/12) con 1 anagrafica e 0 ordini, da
+  capire leggendo la funzione; il testo dell'avviso («notturna» anche per una
+  pulizia a mano); l'intestazione «SOSTITUITO, non usare» nel vecchio script; lo
+  script dei conteggi che non conosce il registro né lo schema `consensi`.
+* **Le frasi «decisione di Andrea»** nel codice e nei documenti, quando Andrea lo
+  deciderà.
+* **Le prove in locale mandano eventi veri** a Google e Meta: lasciate così per
+  scelta.
+* **I due file `sql/` non tracciati** (`20260901_…`, `20261106_…`).
+* **Il messaggio di rimborso nel pannello** quando l'annullamento rimborsa.
+* **Fuori da KM Direct:** il badge Restaurant Guru su Storeden, stato da verificare.

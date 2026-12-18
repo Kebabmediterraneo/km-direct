@@ -1,6 +1,6 @@
 # KM DIRECT — MASTER SPECIFICATION
 
-**Versione 99** — sostituisce la v98.
+**Versione 100** — sostituisce la v99.
 
 Documento di riferimento definitivo per lo sviluppo. Le decisioni qui
 contenute sono approvate: non vanno reinterpretate senza un motivo concreto
@@ -22,34 +22,32 @@ versione corrente**. I precedenti vivono in `git log`, che è fatto per quello.
 del documento prima che cominciasse a parlare del progetto — e dentro c'erano
 istruzioni rovesciate che nessuno rileggeva.*
 
-**Novità della v99** (vincolanti, 23/11/2026, sera):
+**Novità della v100** (vincolanti, 17/12/2026):
 
-⚠️ **Le sei voci della v98 sono state controllate e vivono tutte nel corpo**
-(§65b lo stato del banner, il registro, Adobe, i cookie di google.com, la sequenza
-del lancio; §69 la pulizia automatica).
+⚠️ **Le sei voci della v99 sono state controllate e vivono tutte nel corpo**
+(§65b lo stato al 23/11 sera, la regola sulle variabili `NEXT_PUBLIC_` su Vercel,
+la memoria del browser di Google e Meta, Adobe, Google Ads e Meta, le righe di
+prova nel registro).
 
-1. §65b — ✅✅ **IL BANNER, L'INFORMATIVA v1.3 E IL CONTEGGIO SONO PUBBLICATI**
-   (23/11/2026). Primo push alle 16:45 (`f150df3`), secondo alle 18:12 (`e519405`).
-   Provato sul sito vero: niente verso Google Ads e Meta prima della scelta; tag e
-   cookie dopo «Accetta»; tutto cancellato dopo la revoca.
-2. §65b — ⚠️ **AL PRIMO PUSH I TAG NON PARTIVANO:** su Vercel mancavano per
-   Production le tre variabili `NEXT_PUBLIC_` dei tag. Aggiunte da Andrea come
-   **Config** (non Secret: sono pubbliche per natura), poi Redeploy. Regola nuova
-   nel corpo.
-3. §65b — **LA MEMORIA DEL BROWSER DI GOOGLE E META SI CANCELLA COME I COOKIE**
-   (`_gcl_ls`, `lastExternalReferrer`, `lastExternalReferrerTime`), a ogni apertura
-   delle pagine cliente senza un «sì» valido e alla revoca; l'informativa v1.3 lo
-   dice al punto 17. Commit `f43cd5d` ed `e519405`.
-4. §65b — ✅ **Il registro non salva più la scelta su Adobe** (decisione 21a,
-   realizzata: commit `7668cc5`, file 7 lanciato). La valutazione del legittimo
-   interesse su Adobe è **firmata dall'amministratore unico** (23/11).
-5. §65b — ✅ **Google Ads e Meta:** l'annuncio Search punta a
-   `ordina.kebabmediterraneo.it` (era fermo: il sito principale su Storeden non
-   funziona); sitelink in pausa; tagging automatico attivo; sul Pixel nessuna lista
-   di domini, associazione avanzata automatica spenta, `autoConfig` false nel codice.
-6. §65b — ⚠️ **Le righe di prova nel registro, da ora, si tolgono solo per codice**
-   (`id_browser`): il file 5 non trova quelle nuove, e il registro contiene ormai le
-   scelte vere dei clienti.
+1. §69 — ✅✅ **IL PUNTO 11.2 È CHIUSO.** Prima cancellazione automatica la notte
+   fra il 30/11 e il 1/12 (registro n. 26, 1 ordine mai pagato), una seconda il
+   13/12 (n. 50). La pulizia è partita da sola ogni notte senza errori. La parte
+   legale il 17/12 ha considerato conclusa la verifica; l'estratto del registro è
+   in §69 come documentazione interna.
+2. §34-35 — ✅ **FOTO DEGLI ARTICOLI NEL MENU** (24/11): riquadro quadrato a
+   sinistra quando l'articolo ha `image_url`, per qualsiasi articolo; online le
+   foto degli 8 Roll. Commit `6b76c98`, `f98c495`.
+3. §52-56 — ✅ **DATA E GIORNO DELL'ORDINE NELLE SCHEDE DEL PANNELLO** (28/11):
+   «sab 28/11 19:15». Commit `317e5e8`.
+4. §25 — **MENU COMBO A 14 €, CON KM SPECIAL 17 €** (29/11, prima 13 e 16).
+   Commit `6361368`. ⚠️ *Il Siriano non ha una riga in `combo_pricing`: con ogni
+   probabilità non si può scegliere nel Menu Combo. Aperto.*
+5. §65b — ✅ **IL PRIMO ORDINE DA ANNUNCIO:** 1 conversione «Ordine KM Direct» da
+   67 € fra il 17/11 e il 16/12. Tutti gli annunci attivi puntano al sito ordini;
+   sitelink tutti idonei dopo il guasto di Storeden (23-26/11).
+6. §69 — **La pulizia degli ordini scrive i suoi numeri in colonne proprie,
+   non in `righe_cancellate`:** quella colonna vuota nelle righe `pulizia_ordini`
+   è voluta (dubbio della v99 chiuso).
 
 **LE CONDIZIONI DI APERTURA SONO CHIUSE TUTTE**, e il sito è aperto.
 
@@ -1580,6 +1578,21 @@ configurazione prodotto (§34-35).
 
 ## 25. Prezzi Combo
 
+⚠️ **(v100) Dal 29/11/2026 il Menu Combo costa 14 € e con KM Special 17 €**
+(prima 13 € e 16 €; il supplemento resta +3 €). Il prezzo vive **solo** in
+`combo_pricing.combo_base_price`, letto dal sito (`app/page.js`) e dal pagamento
+(`lib/checkout-resolve.js`); il «+3» del KM Special il sito lo calcola come
+differenza dal prezzo più basso. Cambio fatto con
+`sql/20261129_menu_combo_da_13_a_14_euro.sql` (7 righe per id, controlli prima e
+dopo, una transazione, lanciato da Andrea il 29/11 a locale chiuso), commit
+`6361368`. *Le prove di calcolo usano ancora 13 come prezzo d'esempio: è voluto,
+non leggono il listino vero. Nessuna prova sorveglia il prezzo reale.* ⚠️
+**`combo_pricing` ha 7 righe e Il Siriano non c'è**: il sito offre nel combo solo
+i Roll con un prezzo combo attivo, quindi Il Siriano oggi con ogni probabilità
+non si può scegliere nel Menu Combo (non verificato sul sito). Da decidere.
+*Il testo qui sotto, con 13 € e 16 €, descrive la regola del supplemento: i
+numeri sono quelli di prima del 29/11.*
+
 Combo standard: 13 €. Questo è il prezzo base "tutto incluso" (Roll con
 proteina inclusa + contorno standard + drink incluso), valido per
 qualunque Roll scelto NELLA SUA VERSIONE BASE.
@@ -1981,6 +1994,44 @@ articoli** — 55 prodotti più le 7 salse, che dalla v32 sono prodotti anch'ess
 pannello staff, per nessun articolo. Finché il campo è vuoto la card si
 disegna esattamente come oggi, senza spazi vuoti né segnaposto. La gestione
 delle immagini è un lavoro autonomo, non ancora affrontato (§63-64).
+
+
+✅ **(v100) Foto degli articoli — esistono, per i Roll (24/11/2026).** *Supera il
+paragrafo qui sopra.* Decisioni di Andrea del 24/11: foto piccola e quadrata **a
+sinistra**, con accanto nome, badge, prezzo (sempre allineato a destra),
+piccantezza e descrizione, che sale accanto alla foto e continua sotto a tutta
+larghezza; il meccanismo vale per **qualsiasi articolo**; un articolo senza foto
+resta **identico a prima**; si parte dai Roll, le altre categorie (Bowl, Fritti,
+Sides, Menu Combo, Dolci) quando ci saranno le foto; per ora le foto le mette Code
+nel progetto, **in coda** il caricamento dal pannello staff.
+
+**Com'è fatto** (commit `6b76c98`): modulo `lib/menu-photo.js`; le due schede
+(`ProductCard`, `SimpleProductCard`) leggono `image_url`. Valori accettati: un
+percorso locale `/menu/<nome>.webp`, che aggiunge da sé le versioni `@2x` e `@3x`
+per gli schermi densi; un indirizzo esterno `https`, mostrato da solo (per il
+futuro caricamento dal pannello); **qualunque altro valore vale «nessuna foto»**.
+Riquadro 72×72 a schermo, angoli 8 px, caricamento pigro, misure dichiarate,
+testo alternativo = nome dell'articolo; se la foto non si carica il riquadro
+sparisce e la scheda torna come senza foto. Stili in `app/globals.css`, classe
+`km-foto-flusso`, usati solo dalle schede con foto. Prove: `tests/foto-menu.test.mjs`.
+
+**Le foto** stanno in `public/menu/` (24 file WebP: 8 Roll × normale 72 px, `@2x`
+144 px, `@3x` 216 px, da 1,5 a 9,5 KB), ritagliate una per una sul roll dagli
+originali della cartella «materiale comunicazione 2026 / 05.11.26». Stanno nel
+repository, quindi **viaggiano con il codice e il backup è risolto**. Collegate
+agli articoli da `sql/20261124_foto_roll_image_url.sql` (per id, lanciato da
+Andrea il 24/11, commit `f98c495`).
+
+**Verificato sul codice:** nessun percorso del pannello (modifica, creazione,
+cambio di categoria, disponibilità, togli dal menu, allergeni, reset notturno)
+scrive o azzera `image_url`. ⚠️ **Nel database il Roll si chiama «Il turco»**, con
+la t minuscola. ⚠️ **I Roll sono 8, non 7:** c'è anche **Il Siriano** (9 €,
+«Novità»), che questa spec non nominava.
+
+**Aperti:** il caricamento dal pannello staff (scriverà lo stesso campo); le foto
+delle altre categorie; ⚠️ **prima di mettere foto alle schede semplici** con «+
+Aggiungi» (Fritti, Sides…), a 360 px il pulsante esce di 10 px dal margine interno
+della scheda: va sistemato prima.
 
 ## 36-40. Carrello
 
@@ -3618,6 +3669,33 @@ notifica WhatsApp a `staff_notification_phone` resta un futuro possibile
   corretto) ma nulla compariva a schermo — sbloccato il livello
   macOS, tutto ha funzionato immediatamente.
 
+### ✅ La data dell'ordine nelle schede (v100, 28/11/2026)
+
+Richiesta di Andrea per ricostruire le vendite. Prima la riga sotto il codice
+ordine mostrava **solo l'ora** in cui il cliente aveva ordinato (`created_at`),
+senza data. Decisioni di Andrea del 28/11: la data è quella dell'ordine
+(`created_at`), davanti all'ora nella stessa riga, nel formato **«sab 28/11
+19:15»** (giorno della settimana minuscolo senza punto, giorno e mese a due
+cifre), per **tutti** gli ordini e in **tutte** le schede (`OrderCard` per Nuovi
+e Attivi, `HistoryRow` per lo Storico). L'etichetta dei programmati («Ritiro:
+oggi 19:15») è invariata.
+
+Funzione unica `formatOrderCreatedAt` in `lib/staff-order-time.js`, fuso
+`Europe/Rome` scritto nel codice; il giorno della settimana viene da una tabella
+propria, non da Intl in italiano (che può dare «sab.» o «Sab»). Con `created_at`
+assente o non valido la riga mostra quello che mostrava prima. Prove:
+`tests/staff-order-time.test.mjs` (35: i 7 giorni, inverno ed estate, i due
+cambi d'ora, il passaggio al giorno dopo anche a cavallo dell'anno). Commit
+`317e5e8`, provato da Andrea sul pannello vero.
+
+**Da sapere:** lo Storico mostra solo gli **ultimi 50 ordini** e non ha filtri
+per giorno. Nel database non esistono data di pagamento né ora di accettazione
+(le ore dei cambi di stato sono in `order_status_history.changed_at`, che il
+pannello non legge). ⚠️ *Aperti, già prima della data:* nello Storico il prezzo
+va a capo («19,50» e sotto «€») quando la riga è lunga, e su schermo stretto
+sporge di 14 px con «Torna indietro»; l'avviso «Rimborso da gestire
+manualmente» resta anche dopo un rimborso fatto a mano da Stripe (es. KM-0050).
+
 ### Il "valore perso" dei carrelli abbandonati è già scontato (v64)
 
 Il numero mostrato nel pannello — totale di ogni carrello, *valore totale
@@ -3662,6 +3740,9 @@ Una prova lo sorveglia.*
 ⚠️ *Lo **Storico** non è stato toccato e resta nella forma compatta di prima.*
 
 ## 57-61. Glovo On-Demand (fase 1, manuale)
+
+*(v100) Costo: ogni consegna fatta con Glovo On-Demand per un ordine del sito
+costa **5,50 €** (dato di Andrea, dicembre 2026).*
 
 Sezione "Dati per la consegna" nel pannello con pulsanti copia singoli
 (codice ritiro, indirizzo, piano/interno, note rider, nome, telefono,
@@ -5939,7 +6020,7 @@ a `requireStaffSession()` più la chiamata al modulo. Il vantaggio è che le
 verifiche esercitano il codice vero e non una sua copia. **Le fasi successive
 riusano questa forma**, non la reinventano.
 
-**Immagini degli articoli — non gestibili, per nessun articolo (v29)**: il
+⚠️ *(v100) Superato per i Roll: le foto esistono, vedi §34-35.* **Immagini degli articoli — non gestibili, per nessun articolo (v29)**: il
 campo `image_url` esiste su `products`, è **vuoto su tutti i 62 articoli**
 (55 prodotti più le 7 salse, che dalla v32 sono prodotti anch'esse, §30 —
 conteggio aggiornato in v40). Non
@@ -6874,6 +6955,51 @@ eventuale scelta parziale, revoca). ⚠️ *Il file 5 cancella solo le prove con
 quando è stato scritto: il 23/11 non ha trovato la riga 32.* Righe di prova del
 23/11, tutte tolte: 32, 33, poi quelle dei codici `35655e83…` (2), `b5cd1521…` (3),
 `55057d43…` (2).
+
+
+### Dopo il lancio (24/11–17/12/2026, v100)
+
+✅ **Il primo ordine da annuncio.** Fra il 17/11 e il 16/12 l'azione «Ordine KM
+Direct» ha registrato **1 conversione da 67 €**. Prima, il 27/11 alle 20:35,
+Google aveva ricevuto un ordine pagato (KM-0052) senza attribuirlo a un annuncio:
+il conteggio funzionava già. *Limite da ricordare:* Google conta solo chi ha
+accettato i cookie; nella prima settimana dopo il lancio i consensi a Google sono
+stati 8 (visitatori, non solo clienti) contro 5 ordini. Il numero di Google è un
+**minimo**. Andrea ha scelto di **non** chiedere al checkout «come ci hai
+conosciuto» (29/11).
+
+**Google Ads al 17/12.** Campagna «SEARCH | KM | Kebab Bologna | Visite locale»,
+due gruppi di annunci, tre annunci attivi **tutti verso `ordina.kebabmediterraneo.it`**
+(«Kebab Vicino a Me» in pausa). ⚠️ Il 23/11 il primo annuncio era «Non idoneo»
+dalla metà di novembre perché il sito principale non rispondeva; il 28/11 un
+secondo annuncio, rimasto su `www.kebabmediterraneo.it/kebab-and-sides` e
+risultato di nuovo attivo, è stato portato anch'esso sul sito ordini. **Sitelink:** i
+sei della campagna, messi in pausa durante il guasto, riattivati il 26/11; quattro
+risultavano ancora non idonei (ultimo controllo di Google fatto durante il guasto),
+ricorso inviato il 28/11, **tutti idonei** al 17/12. **Il budget risulta 4 €/giorno**
+(era 10; da confermare con Andrea; campagna «limitata dal volume di ricerca»). ⚠️ *Google Ads mostra
+l'avviso «Proteggi il tuo account da attività non autorizzate»: da guardare.*
+*Lezione: lo stato «Idoneo» della campagna non dice lo stato dei singoli annunci,
+e un filtro della pagina Annunci ne nascondeva uno.*
+
+**Il guasto di Storeden (23-26/11).** Il sito principale `kebabmediterraneo.it`
+(Storeden, TeamSystem) presentava un certificato sbagliato. Durante il guasto il
+sito della scheda Google puntava al sito ordini; dal 26/11 è tornato
+`www.kebabmediterraneo.it`. **Gli annunci restano sul sito ordini** (Vercel):
+un nuovo guasto di Storeden non li fermerebbe.
+
+**Meta.** Il Pixel «KM ordini» riceve gli eventi; nessuna lista di domini
+consentiti (quindi nessun blocco); associazione avanzata automatica spenta;
+`autoConfig` false nel codice dal primo commit del banner. *Aperti: verifica del
+dominio (record DNS da Aruba, senza toccare il record `ordina`) e lista dei
+consentiti.* La certificazione DPF di Meta era «Active – Re-certification under
+Review» il 23/11: da ricontrollare.
+
+**Fuori da KM Direct.** Badge Restaurant Guru: deciso **non** sul sito ordini
+(carica stile e caratteri da `awards.infcdn.net` per ogni visitatore, prima di
+qualunque consenso); sul sito principale col codice loro, inserimento a cura di Andrea su
+Storeden (stato da verificare), con l'avviso all'agenzia che gestisce quella
+informativa.
 
 ---
 
@@ -8120,6 +8246,54 @@ ritocco piccolo, aperto.*
 **Parte legale (22-23/11):** procedura sistemata; avvio verificato; la **prima
 cancellazione vera** (attesa verso il 30/11, promemoria il 01/12 alle 12) va
 documentata, ma **non blocca** la pubblicazione della v1.3.
+
+
+#### La prima cancellazione automatica e la chiusura del punto 11.2 (v100)
+
+✅ **Prima cancellazione vera: la notte fra il 30/11 e il 1/12, alle 00:01
+italiane** (registro n. 26): 1 ordine mai pagato oltre i 28 giorni, la sua riga
+d'ordine e 1 anagrafica cliente. **Seconda:** notte fra il 12 e il 13/12 (n. 50),
+1 ordine e 2 anagrafiche. Dal 23/11 la pulizia è partita da sola **ogni notte**,
+sempre con esito ok; gli ordini pagati non sono mai stati toccati (da 36 a 47).
+
+✅ **Parte legale, 17/12/2026:** verifica operativa del punto 11.2 **conclusa**.
+La soglia di 28 giorni con l'esecuzione notturna resta, nel funzionamento normale,
+entro i 30 giorni dell'informativa. **Va mantenuta la procedura manuale** già
+predisposta per intervenire in caso di errore. L'estratto del registro non le
+serve: **va conservato con la documentazione interna**, ed è questo.
+
+**Estratto di `manutenzione.pulizia_registro`, lavoro `pulizia_ordini`, letto da
+Andrea il 17/12/2026** (ore UTC; soglia 28 giorni, modo `automatica`, esito `ok`,
+motivo vuoto in tutte le righe; le colonne non elencate valgono 0):
+
+| n. | eseguita il (UTC) | soglia istante (UTC) | ordini | righe ordine | clienti | pagati totale | consumati totale | ms |
+|---|---|---|---|---|---|---|---|---|
+| 58 | 16/12 23:01 | 18/11 23:01 | 0 | 0 | 0 | 47 | 2 | 23 |
+| 56 | 15/12 23:01 | 17/11 23:01 | 0 | 0 | 0 | 47 | 2 | 30 |
+| 54 | 14/12 23:01 | 16/11 23:01 | 0 | 0 | 0 | 47 | 2 | 42 |
+| 52 | 13/12 23:01 | 15/11 23:01 | 0 | 0 | 0 | 45 | 2 | 30 |
+| 50 | 12/12 23:01 | 14/11 23:01 | 1 | 1 | 2 | 45 | 2 | 28 |
+| 48 | 11/12 23:01 | 13/11 23:01 | 0 | 0 | 0 | 44 | 2 | 22 |
+| 46 | 10/12 23:01 | 12/11 23:01 | 0 | 0 | 0 | 44 | 2 | 35 |
+| 44 | 09/12 23:01 | 11/11 23:01 | 0 | 0 | 0 | 44 | 2 | 26 |
+| 42 | 08/12 23:01 | 10/11 23:01 | 0 | 0 | 0 | 44 | 2 | 24 |
+| 40 | 07/12 23:01 | 09/11 23:01 | 0 | 0 | 0 | 44 | 2 | 34 |
+| 38 | 06/12 23:01 | 08/11 23:01 | 0 | 0 | 0 | 44 | 2 | 29 |
+| 36 | 05/12 23:01 | 07/11 23:01 | 0 | 0 | 1 | 43 | 2 | 30 |
+| 34 | 04/12 23:01 | 06/11 23:01 | 0 | 0 | 0 | 42 | 2 | 22 |
+| 32 | 03/12 23:01 | 05/11 23:01 | 0 | 0 | 0 | 41 | 2 | 27 |
+| 30 | 02/12 23:01 | 04/11 23:01 | 0 | 0 | 0 | 41 | 2 | 26 |
+| 28 | 01/12 23:01 | 03/11 23:01 | 0 | 0 | 0 | 40 | 2 | 23 |
+| 26 | 30/11 23:01 | 02/11 23:01 | 1 | 1 | 1 | 39 | 2 | 32 |
+| 24 | 29/11 23:01 | 01/11 23:01 | 0 | 0 | 0 | 38 | 2 | 22 |
+| 22 | 28/11 23:01 | 31/10 23:01 | 0 | 0 | 0 | 38 | 2 | 26 |
+| 20 | 27/11 23:01 | 30/10 23:01 | 0 | 0 | 0 | 36 | 2 | 25 |
+
+*Le colonne `lavoro` = `pulizia_ordini`, `soglia_mesi` e `righe_cancellate`
+vuote: è voluto, quelle due colonne servono alla pulizia del registro dei
+consensi (chiuso il dubbio della v99). ⚠️ Riga 36: 1 anagrafica cancellata
+senza ordini cancellati quella notte — da capire leggendo la funzione (aperto,
+non urgente).*
 
 ---
 
