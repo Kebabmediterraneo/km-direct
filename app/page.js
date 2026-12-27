@@ -50,6 +50,7 @@ import { PHONE_INVALID_MESSAGE, DEFAULT_COUNTRY } from "../lib/customer-phone";
 import { isPhoneFieldValid, phoneForServer } from "../lib/phone-field";
 import { PHONE_COUNTRIES } from "../lib/phone-countries";
 import { FotoArticolo } from "../lib/menu-photo";
+import { mapChoiceRows, allChoicesOff } from "../lib/menu-choices";
 import PrivacyFooter from "./privacy-footer";
 
 const CATEGORIES = [
@@ -390,6 +391,12 @@ function buildCatalogProduct(product, choicesByProduct, removalsByProduct, accom
     spicy: spicyLabel(product.spice_level, product.spice_label),
     ingredients: product.description ?? undefined,
     isAvailable: product.is_available,
+    // 18/12/2026 (decisione 5 di Andrea): l'articolo che HA scelte e le ha
+    // tutte spente resta visibile con «Esaurito» e non si ordina. Sta qui a
+    // parte, e NON dentro `isAvailable`: quella è `products.is_available`, che
+    // il reset delle 08:00 rimette a vero, e il carrello ne darebbe un altro
+    // messaggio. Nel Menu Combo il Roll così non compare (decisione 3).
+    choicesSoldOut: allChoicesOff(choices),
     // "Togli dal menu" (spec v62): l'articolo ritirato. Diverso da `isAvailable`
     // — esaurito significa "oggi finito", fuori menu significa "ritirato" — e
     // per questo ha una colonna sua, che il reset notturno non tocca.
@@ -410,22 +417,11 @@ function buildCatalogProduct(product, choicesByProduct, removalsByProduct, accom
     config: {
       basePrice: Number(product.base_price),
       choiceLabel: choices[0]?.choice_label,
+      // 18/12/2026: la forma delle scelte (proteine e gusti) sta in
+      // lib/menu-choices.js, con `isAvailable` e la preselezione che vale solo
+      // se la scelta è accesa. Stessi campi di prima, uno in più.
       proteins:
-        choices.length > 0
-          ? choices.map((c) => ({
-              // choice_key in DB arriva dall'ex enum protein_key (underscore,
-              // es. "pollo_tacchino"); normalizzato a trattino per l'`id` già
-              // atteso dal resto del codice (radio, stato, nota Planted).
-              id: c.choice_key.replace(/_/g, "-"),
-              // §22: la chiave grezza (underscore) si conserva per il confronto
-              // con `requires_protein` dell'addon — stesso confronto del server,
-              // senza una seconda conversione.
-              choiceKey: c.choice_key,
-              label: c.label,
-              priceDelta: Number(c.price_delta),
-              included: c.is_default,
-            }))
-          : undefined,
+        choices.length > 0 ? mapChoiceRows(choices) : undefined,
       removals: removals.length > 0 ? removals : undefined,
       accompaniments: accompaniments.length > 0 ? accompaniments : undefined,
       allowExtraMeat: allowExtraMeat || undefined,
@@ -532,8 +528,10 @@ async function fetchMenuData() {
   // senza un prezzo combo attivo — il server lo rifiuterebbe, quindi non si
   // offre affatto. "Togli dal menu" (spec v62): e nemmeno un Roll ritirato —
   // parte quindi dalla mappa FILTRATA, perché qui si PROPONE.
+  // 18/12/2026 (decisione 3 di Andrea): e nemmeno un Roll con TUTTE le
+  // proteine spente dal pannello — non compare, come i Roll esauriti.
   const rollProducts = categoryProductsInMenu.ROLL.filter(
-    (r) => r.isAvailable && comboPricingByRoll[r.id] !== undefined
+    (r) => r.isAvailable && !r.choicesSoldOut && comboPricingByRoll[r.id] !== undefined
   );
 
   const comboSideOptions = (comboSides ?? []).map((s) => ({
@@ -756,6 +754,13 @@ function ProteinOptionLabel({ protein }) {
           {PLANTED_NOTE}
         </span>
       )}
+      {/* 18/12/2026 (decisione 2 di Andrea): la scelta spenta dal pannello si
+          vede, grigia, con «Esaurito», e non si può scegliere. */}
+      {protein.isAvailable === false && (
+        <span style={{ fontSize: 11, fontWeight: 700, color: "var(--text-on-dark)" }}>
+          Esaurito
+        </span>
+      )}
     </span>
   );
 }
@@ -904,7 +909,9 @@ function ProductConfigurator({ productKey, productId, config, onAddToCart }) {
                 gap: 10,
                 fontSize: 14,
                 color: "var(--text-on-dark)",
-                cursor: "pointer",
+                // 18/12/2026: la scelta spenta resta visibile, grigia.
+                cursor: protein.isAvailable === false ? "not-allowed" : "pointer",
+                opacity: protein.isAvailable === false ? 0.5 : 1,
               }}
             >
               <input
@@ -912,7 +919,8 @@ function ProductConfigurator({ productKey, productId, config, onAddToCart }) {
                 name={`protein-${productKey}`}
                 value={protein.id}
                 checked={proteinId === protein.id}
-                onChange={() => setProteinId(protein.id)}
+                disabled={protein.isAvailable === false}
+                onChange={() => protein.isAvailable !== false && setProteinId(protein.id)}
               />
               <ProteinOptionLabel protein={protein} />
             </label>
@@ -1033,6 +1041,9 @@ function ProductConfigurator({ productKey, productId, config, onAddToCart }) {
 
 function ProductCard({ product, onAddToCart, compactHeader = false }) {
   const [expanded, setExpanded] = useState(false);
+  // 18/12/2026 (decisione 5 di Andrea): «Esaurito» anche quando l'articolo ha
+  // tutte le scelte spente dal pannello, senza che sia esaurito l'articolo.
+  const soldOut = product.isAvailable === false || product.choicesSoldOut === true;
 
   function handleAddToCart(item) {
     onAddToCart(item);
@@ -1085,7 +1096,7 @@ function ProductCard({ product, onAddToCart, compactHeader = false }) {
               {product.price}
             </span>
           </div>
-          {product.isAvailable === false ? (
+          {soldOut ? (
             <button
               disabled
               style={{
@@ -1150,7 +1161,7 @@ function ProductCard({ product, onAddToCart, compactHeader = false }) {
               </span>
             )}
             <DietaryBadge product={product} />
-            {product.isAvailable === false && (
+            {soldOut && (
               <span
                 style={{
                   alignSelf: "flex-start",
@@ -1192,22 +1203,22 @@ function ProductCard({ product, onAddToCart, compactHeader = false }) {
 
       {!compactHeader && (
         <button
-          onClick={() => product.isAvailable !== false && product.config && setExpanded((prev) => !prev)}
-          disabled={product.isAvailable === false}
+          onClick={() => !soldOut && product.config && setExpanded((prev) => !prev)}
+          disabled={soldOut}
           style={{
             alignSelf: "flex-start",
             marginTop: 4,
-            background: product.isAvailable === false ? "var(--card-border)" : "var(--brand-orange)",
-            color: product.isAvailable === false ? "var(--text-on-dark)" : "var(--bg-warm)",
+            background: soldOut ? "var(--card-border)" : "var(--brand-orange)",
+            color: soldOut ? "var(--text-on-dark)" : "var(--bg-warm)",
             border: "none",
             borderRadius: 8,
             padding: "8px 18px",
             fontWeight: 600,
             fontSize: 13,
-            cursor: product.isAvailable === false ? "not-allowed" : "pointer",
+            cursor: soldOut ? "not-allowed" : "pointer",
           }}
         >
-          {product.isAvailable === false ? "Esaurito" : expanded ? "Chiudi" : "Scegli"}
+          {soldOut ? "Esaurito" : expanded ? "Chiudi" : "Scegli"}
         </button>
       )}
 
@@ -1561,13 +1572,21 @@ function ComboBuilder({
               Come preferisci il tuo kebab?
             </span>
             {selectedRoll.config.proteins.map((protein) => (
-              <label key={protein.id} style={optionLabelStyle}>
+              <label
+                key={protein.id}
+                style={
+                  protein.isAvailable === false
+                    ? { ...optionLabelStyle, cursor: "not-allowed", opacity: 0.5 }
+                    : optionLabelStyle
+                }
+              >
                 <input
                   type="radio"
                   name="combo-protein"
                   value={protein.id}
                   checked={proteinId === protein.id}
-                  onChange={() => setProteinId(protein.id)}
+                  disabled={protein.isAvailable === false}
+                  onChange={() => protein.isAvailable !== false && setProteinId(protein.id)}
                 />
                 <ProteinOptionLabel protein={protein} />
               </label>

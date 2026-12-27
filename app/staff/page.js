@@ -3234,6 +3234,126 @@ function ProductForm({ products, allergensCatalog, articolo, onSaved, onCancel }
 
 // §63: disponibile/esaurito per articolo, Roll e Bowl indipendenti,
 // niente propagazioni automatiche — ogni riga si aggiorna da sola.
+// 18/12/2026 — IL RIQUADRO «VARIANTI» (decisioni di Andrea del 18/12).
+// In cima alla sezione Menu: una riga per ogni proteina e per ogni gusto dei
+// dolci, con il tasto Disponibile / Esaurito. Il tasto vale per la scelta su
+// TUTTI gli articoli che l'hanno, non per un articolo solo. Una scelta spenta
+// resta spenta finché qualcuno non la riaccende: il reset delle 08:00 non la
+// tocca. Le regole stanno in `lib/choice-availability.js`.
+// Due gruppi dentro il riquadro: le proteine di Roll e Bowl, e i gusti dei
+// dolci. «Stato misto» compare solo se le righe di una scelta non sono tutte
+// uguali (non dovrebbe succedere: il tasto le cambia tutte insieme).
+function ChoiceAvailabilityPanel() {
+  const [gruppi, setGruppi] = useState(null);
+  const [error, setError] = useState(null);
+  const [updatingKey, setUpdatingKey] = useState(null);
+
+  async function carica() {
+    try {
+      const response = await fetch("/api/staff/menu/choice-availability");
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Errore nel caricamento delle proteine.");
+      setGruppi({ proteine: data.proteine ?? [], gusti: data.gusti ?? [] });
+      setError(null);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  useEffect(() => {
+    carica();
+  }, []);
+
+  async function cambia(voce) {
+    setUpdatingKey(voce.key);
+    try {
+      const response = await fetch("/api/staff/menu/choice-availability", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: voce.key, isAvailable: !voce.available }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Errore nell'aggiornamento.");
+      await carica();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUpdatingKey(null);
+    }
+  }
+
+  function riga(voce) {
+    const isUpdating = updatingKey === voce.key;
+    return (
+      <div
+        key={voce.key}
+        style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <span style={{ fontWeight: 600, fontSize: 14, color: "var(--navy)" }}>{voce.label}</span>
+          <span style={{ fontSize: 12, color: "var(--text-on-dark)" }}>
+            {voce.articoli === 1 ? "su 1 articolo" : `su ${voce.articoli} articoli`}
+            {voce.mixed && " · stato misto: alcune righe spente"}
+          </span>
+        </div>
+        <button
+          onClick={() => cambia(voce)}
+          disabled={isUpdating}
+          style={{
+            background: voce.available ? "var(--success-green)" : "var(--card-border)",
+            color: voce.available ? "var(--bg-warm)" : "var(--text-on-dark)",
+            border: "none",
+            borderRadius: 8,
+            padding: "8px 14px",
+            fontWeight: 600,
+            fontSize: 12,
+            cursor: isUpdating ? "not-allowed" : "pointer",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {isUpdating ? "…" : voce.available ? "Disponibile" : "Esaurito"}
+        </button>
+      </div>
+    );
+  }
+
+  const sottotitolo = { fontWeight: 700, fontSize: 13, color: "var(--text-on-dark)", margin: 0 };
+
+  return (
+    <div
+      style={{
+        background: "var(--surface-white)",
+        border: "1px solid var(--card-border)",
+        borderRadius: 12,
+        padding: 14,
+        display: "flex",
+        flexDirection: "column",
+        gap: 10,
+      }}
+    >
+      <h2 style={{ fontWeight: 700, fontSize: 16, color: "var(--navy)", margin: 0 }}>
+        Varianti
+      </h2>
+      {error && <p style={{ fontSize: 13, color: "#C0392B", margin: 0 }}>{error}</p>}
+      {!gruppi && !error && (
+        <p style={{ fontSize: 13, color: "var(--text-on-dark)", margin: 0 }}>Caricamento…</p>
+      )}
+      {gruppi && gruppi.proteine.length > 0 && (
+        <>
+          <p style={sottotitolo}>Roll e Bowl</p>
+          {gruppi.proteine.map(riga)}
+        </>
+      )}
+      {gruppi && gruppi.gusti.length > 0 && (
+        <>
+          <p style={sottotitolo}>Gusti dei dolci</p>
+          {gruppi.gusti.map(riga)}
+        </>
+      )}
+    </div>
+  );
+}
+
 function MenuSection() {
   const [products, setProducts] = useState([]);
   const [allergensCatalog, setAllergensCatalog] = useState([]);
@@ -3317,6 +3437,10 @@ function MenuSection() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       {error && <p style={{ fontSize: 14, color: "#C0392B", margin: 0 }}>{error}</p>}
+
+      {/* 18/12/2026: il tasto Disponibile / Esaurito delle proteine e dei gusti,
+          uno per scelta, in cima alla sezione (decisione di Andrea). */}
+      <ChoiceAvailabilityPanel />
 
       {/* §63-64 (Fase 3): creazione in linea, mai sopra la pagina. Il pulsante
           sta in cima perché il menu è lungo — 62 articoli — e in fondo non lo

@@ -89,8 +89,17 @@ const sitoCodice = soloCodice(sito);
   );
 
   // Il rifiuto: se il prodotto ha righe e nessuna corrisponde, si esce.
+  //
+  // ⚠️ AGGIORNATA il 18/12/2026. Testo vecchio della sonda:
+  //   const choice = choices.find((c) => c.label === ref.proteinLabel);
+  //   if (!choice) return null;
+  // Motivo: la ricerca ora passa da `findChoosableChoice` (lib/menu-choices.js),
+  // che trova la riga con quell'etichetta SOLO se la proteina è accesa — una
+  // proteina spenta dal pannello si rifiuta come una che non esiste
+  // (tests/scelte-disponibili.test.mjs, f1–f7). La regola provata qui non
+  // cambia: proteine presenti e scelta che non corrisponde → rifiuto, in due punti.
   const rifiuti = (
-    resolveCodice.match(/if \(choices && choices\.length > 0\) \{\s*\n\s*const choice = choices\.find\(\(c\) => c\.label === ref\.proteinLabel\);\s*\n\s*if \(!choice\) return null;/g) ?? []
+    resolveCodice.match(/if \(choices && choices\.length > 0\) \{\s*\n\s*const choice = findChoosableChoice\(choices, ref\.proteinLabel\);\s*\n\s*if \(!choice\) return null;/g) ?? []
   ).length;
   assert(
     rifiuti === 2,
