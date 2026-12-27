@@ -1,6 +1,6 @@
 # KM DIRECT — MASTER SPECIFICATION
 
-**Versione 100** — sostituisce la v99.
+**Versione 101** — sostituisce la v100.
 
 Documento di riferimento definitivo per lo sviluppo. Le decisioni qui
 contenute sono approvate: non vanno reinterpretate senza un motivo concreto
@@ -22,32 +22,30 @@ versione corrente**. I precedenti vivono in `git log`, che è fatto per quello.
 del documento prima che cominciasse a parlare del progetto — e dentro c'erano
 istruzioni rovesciate che nessuno rileggeva.*
 
-**Novità della v100** (vincolanti, 17/12/2026):
+**Novità della v101** (vincolanti, 27/12/2026):
 
-⚠️ **Le sei voci della v99 sono state controllate e vivono tutte nel corpo**
-(§65b lo stato al 23/11 sera, la regola sulle variabili `NEXT_PUBLIC_` su Vercel,
-la memoria del browser di Google e Meta, Adobe, Google Ads e Meta, le righe di
-prova nel registro).
+⚠️ **Le sei voci della v100 sono state controllate e vivono tutte nel corpo**
+(§69 la chiusura dell'11.2 e l'estratto del registro, §34-35 le foto, §52-56 la
+data nel pannello, §25 i prezzi combo, §65b gli annunci, §69 le colonne della
+pulizia degli ordini).
 
-1. §69 — ✅✅ **IL PUNTO 11.2 È CHIUSO.** Prima cancellazione automatica la notte
-   fra il 30/11 e il 1/12 (registro n. 26, 1 ordine mai pagato), una seconda il
-   13/12 (n. 50). La pulizia è partita da sola ogni notte senza errori. La parte
-   legale il 17/12 ha considerato conclusa la verifica; l'estratto del registro è
-   in §69 come documentazione interna.
-2. §34-35 — ✅ **FOTO DEGLI ARTICOLI NEL MENU** (24/11): riquadro quadrato a
-   sinistra quando l'articolo ha `image_url`, per qualsiasi articolo; online le
-   foto degli 8 Roll. Commit `6b76c98`, `f98c495`.
-3. §52-56 — ✅ **DATA E GIORNO DELL'ORDINE NELLE SCHEDE DEL PANNELLO** (28/11):
-   «sab 28/11 19:15». Commit `317e5e8`.
-4. §25 — **MENU COMBO A 14 €, CON KM SPECIAL 17 €** (29/11, prima 13 e 16).
-   Commit `6361368`. ⚠️ *Il Siriano non ha una riga in `combo_pricing`: con ogni
-   probabilità non si può scegliere nel Menu Combo. Aperto.*
-5. §65b — ✅ **IL PRIMO ORDINE DA ANNUNCIO:** 1 conversione «Ordine KM Direct» da
-   67 € fra il 17/11 e il 16/12. Tutti gli annunci attivi puntano al sito ordini;
-   sitelink tutti idonei dopo il guasto di Storeden (23-26/11).
-6. §69 — **La pulizia degli ordini scrive i suoi numeri in colonne proprie,
-   non in `righe_cancellate`:** quella colonna vuota nelle righe `pulizia_ordini`
-   è voluta (dubbio della v99 chiuso).
+1. §17 — ✅ **LE VARIANTI: PROTEINE E GUSTI SI ACCENDONO E SI SPENGONO DAL
+   PANNELLO** (decisioni di Andrea del 18/12, online dal 27/12). Riquadro
+   «Varianti» in cima alla sezione Menu, un tasto Disponibile / Esaurito per ogni
+   scelta, valido su tutti gli articoli insieme. Colonna nuova
+   `product_choice_options.is_available`. Commit `c7e54ab` (file SQL) e `50a3fd4`
+   (codice e prove).
+2. §17 — ✅ **IL PLANTED KEBAB È TORNATO, SPENTO** (27/12) su 12 articoli. Il
+   18/12, finito il prodotto, toglierlo dal pannello lo aveva **cancellato** da
+   tutti gli articoli: è il motivo delle Varianti.
+3. §25 — ✅ **IL SIRIANO NEL MENU COMBO A 14 €** (decisione di Andrea del 18/12),
+   commit `7de7871`. Chiude l'aperto della v100.
+4. §19 — **IL SIRIANO E I PREZZI DEL 18/12:** fotografia dei prezzi di Roll e Bowl
+   dopo i cambi fatti da Andrea dal pannello, il Siriano Bowl nuovo, le rimozioni
+   del Siriano, l'Adana a +3,50 € su tutti i dieci articoli che la hanno, KM Special
+   compreso (confermato da Andrea il 27/12).
+5. §63-64 — **Il reset notturno ha finalmente ora e rotta scritte:** 08:00 UTC,
+   `app/api/cron/reset-availability/route.js`, tocca solo `products.is_available`.
 
 **LE CONDIZIONI DI APERTURA SONO CHIUSE TUTTE**, e il sito è aperto.
 
@@ -1377,6 +1375,76 @@ decisione parlava di proteine. Da decidere a parte.*
 non è eseguibile senza database, quindi le prove leggono il testo del codice.
 La verifica naturale sarà il primo articolo creato senza preselezione.*
 
+### ✅ Le Varianti: accendere e spegnere proteine e gusti (v101, decisioni di Andrea del 18/12/2026, online dal 27/12)
+
+**Perché.** Il 18/12 il Planted Kebab era finito. Dal pannello l'unico modo per
+toglierlo era levare la spunta nelle opzioni di ogni articolo, e l'editor delle
+opzioni **cancella e riscrive** le righe (`lib/menu-options-editor.js`): togliere
+voleva dire cancellare. Tolto anche dall'ultimo articolo (Il Persiano, 18/12 sera),
+nel database non restava nessuna riga `planted`, e il catalogo delle proteine del
+pannello, costruito dalle righe che esistono (`lib/protein-catalog.js`), non lo
+conosceva più: **dal pannello non si poteva più rimettere.** Il reset delle 08:00
+invece non c'entrava: tocca solo `products.is_available`.
+
+**Le decisioni di Andrea (18/12).**
+1. Un tasto unico per scelta: spegnendo il Planted si spegne su tutti gli articoli
+   insieme. Niente interruttore articolo per articolo.
+2. Sul sito una scelta spenta resta visibile, **grigia con «Esaurito»**, e non si
+   può scegliere.
+3. Nel Menu Combo vale lo stesso.
+4. Se si spegne la scelta preselezionata, nessuna resta preselezionata e il cliente
+   sceglie (il pagamento pretende comunque una proteina, §17).
+5. Un articolo con tutte le scelte spente resta visibile con «Esaurito» e non si
+   ordina. **`products.is_available` non si tocca**: il reset del mattino lo
+   riaccenderebbe con le scelte ancora spente.
+6. Un carrello salvato con una scelta spenta perde la riga, con il messaggio di
+   sempre: «una scelta non è più disponibile».
+7. Una scelta spenta resta spenta finché qualcuno non la riaccende: il reset delle
+   08:00 non la tocca.
+8. Il tasto sta in un riquadro in cima alla sezione Menu del pannello.
+9. Il tasto vale anche per i gusti dei dolci (Cheesecake e Yogurt turco).
+10. Nel Menu Combo un Roll con tutte le proteine spente non compare fra i Roll,
+    come i Roll esauriti (`app/page.js:535`). Nella scheda del singolo Roll vale
+    la decisione 5.
+
+Il riquadro si chiama **«Varianti»** (decisione di Andrea del 18/12) e ha due
+gruppi: «Roll e Bowl» (le proteine, nell'ordine del menu) e «Gusti dei dolci».
+
+**Come è fatto (Code, 18-20/12).**
+* Colonna `product_choice_options.is_available boolean`, accesa per tutte le righe
+  di prima. File `sql/20261218_scelte_disponibili_1_colonna.sql`, lanciato da
+  Andrea il 27/12: A0 28 righe senza colonna, A «Fatto», B 28 righe, 28 accese.
+* Il tasto cambia **tutte le righe di quella scelta con una sola scrittura**
+  (rotta `app/api/staff/menu/choice-availability/route.js`,
+  `lib/choice-availability.js`) e lascia una riga nel registro delle azioni
+  (`modifica_disponibilita_scelta`: chi, la scelta, quanti articoli, prima e
+  dopo). Se le righe di una scelta non sono tutte uguali il riquadro mostra
+  «stato misto» e la tratta come spenta; il tasto le rimette uguali.
+* Sito (`app/page.js`, `lib/menu-choices.js`), pagamento
+  (`lib/checkout-resolve.js`: prodotto e combo rifiutano una scelta spenta come
+  un'etichetta che non esiste) e carrello salvato (`lib/cart-persistence.js`)
+  rispettano la colonna.
+* L'editor delle opzioni e la creazione di un articolo (`lib/menu-create.js`)
+  **conservano lo stato** quando cancellano e riscrivono; una scelta spenta
+  aggiunta a un articolo, anche nuovo, nasce spenta; se lo stato non si può
+  leggere non scrivono niente. Il catalogo del pannello vede anche le scelte
+  spente.
+* Prove: `tests/scelte-disponibili.test.mjs` (85 controlli); 2963 prove superate,
+  0 fallite. Prova dal vivo di Andrea il 27/12, superata. Commit `c7e54ab` (i due
+  file SQL) e `50a3fd4` (codice e prove), push il 27/12.
+
+**Il ritorno del Planted (27/12).** File
+`sql/20261218_scelte_disponibili_2_planted_spento.sql`, lanciato da Andrea il
+27/12 **dopo** che il codice nuovo era online (prima, il sito vecchio l'avrebbe
+reso ordinabile). Valori dati da Andrea il 18/12: etichetta «Planted Kebab», mai
+preselezionato, sugli 8 Roll e sugli 8 Bowl **tranne L'Egiziano e Il Cipriota**,
++1,50 € e +0,00 € sui due KM Special, terzo dopo Pollo e tacchino e Adana. Il
+file ha trovato gli articoli per regola (quelli con esattamente Pollo e Adana) e
+ha copiato il titolo del gruppo dalle altre proteine dello stesso articolo. B: **12
+righe**, 6 Roll e 6 Bowl, `sort_order` 2, `extra_dose_included` false, titolo
+«Come preferisci il tuo kebab?», tutte spente. **Quando torna la merce si accende
+dal riquadro Varianti.**
+
 ## 18. Regola rimozioni
 
 Rimozioni multiple, guidate, definite prodotto per prodotto. Niente limite
@@ -1438,6 +1506,36 @@ su ognuno. Il 06/11 uno dei dieci era stato saltato, e l'ha trovato solo una
 SELECT di controllo sul database — handoff, punto 49n.* ⚠️ *E nel menu combo
 l'Adana costa ciò che costa sulla riga **del Roll scelto** (§25): non esiste un
 supplemento del combo da tenere allineato a parte.*
+
+⚠️ **(v101) FOTOGRAFIA DEL 18/12/2026, LETTA DAL DATABASE.** Andrea ha cambiato
+i prezzi di Roll e Bowl dal pannello; sono in vigore dal momento del cambio. I
+prezzi scritti sotto, nel catalogo di luglio, sono quindi vecchi.
+
+| Articolo | Roll | Bowl |
+|---|---|---|
+| Il turco | 9 € | 12 € |
+| Il Greco | 9 € | 12 € |
+| KM Special | 12 € | 15 € |
+| Il Libanese | 9,50 € | 12,50 € |
+| Il Persiano | 9,50 € | 12,50 € |
+| Il Siriano | 10 € | 13 € |
+| L'Egiziano | 8 € | 11 € |
+| Il Cipriota | 9 € | 12 € |
+
+* **Il Siriano** (Roll) non è descritto nel catalogo sotto, che è precedente.
+  Proteine come gli altri Roll normali; rimozioni aggiunte da Andrea il 18/12:
+  Senza yogurt, Senza rucola, Senza cipolla, Senza cavolo rosso, Senza
+  prezzemolo.
+* **Il Siriano Bowl** è nato il 18/12, creato da Andrea dal pannello: 13 €,
+  proteine Pollo e tacchino e Adana (più il Planted, aggiunto spento il 27/12),
+  accompagnamento Bulgur / Riso integrale / nessuno, +100 g di carne a +4 €,
+  allergeni Glutine e Latte, controllati da Andrea.
+* **Adana: +3,50 € su tutti i dieci articoli che la hanno, KM Special e KM
+  Special Bowl compresi** (letto il 27/12; confermato giusto da Andrea il 27/12).
+* **Planted Kebab: +1,50 €, e +0,00 € sui due KM Special.** Il 27/12 è stato
+  rimesso spento su 12 articoli, in terza posizione: §17, «Le Varianti».
+* ⚠️ *Il Persiano e Il Siriano hanno lo stesso `sort_order` (4) fra i Roll:
+  l'ordine fra i due nel menu non è garantito. Aperto.*
 
 **Il Turco — 8 €** 🌶️ Leggermente piccante. Proteina: Pollo e tacchino
 (incluso) / Planted Kebab (+1,50 €) / Adana di manzo ed agnello (supplemento dal pannello).
@@ -1587,9 +1685,15 @@ differenza dal prezzo più basso. Cambio fatto con
 dopo, una transazione, lanciato da Andrea il 29/11 a locale chiuso), commit
 `6361368`. *Le prove di calcolo usano ancora 13 come prezzo d'esempio: è voluto,
 non leggono il listino vero. Nessuna prova sorveglia il prezzo reale.* ⚠️
-**`combo_pricing` ha 7 righe e Il Siriano non c'è**: il sito offre nel combo solo
-i Roll con un prezzo combo attivo, quindi Il Siriano oggi con ogni probabilità
-non si può scegliere nel Menu Combo (non verificato sul sito). Da decidere.
+~~`combo_pricing` ha 7 righe e Il Siriano non c'è~~ **(v101) Chiuso il 18/12:**
+Il Siriano mancava davvero dal Menu Combo (il sito offre nel combo solo i Roll
+con una riga attiva in `combo_pricing`, `app/page.js:535`, e il pagamento lo
+ricontrolla, `lib/checkout-resolve.js:255`). Andrea ha deciso di aggiungerlo a
+**14 €**, come gli altri Roll normali. File
+`sql/20261218_siriano_nel_menu_combo.sql` (lettura A0, transazione A con
+controlli prima e dopo, lettura B), lanciato da Andrea il 18/12, commit
+`7de7871`. Dopo il file `combo_pricing` ha **8 righe**, tutte attive, e il
+Siriano compare nel combo a 14 € (verificato sul sito il 18/12).
 *Il testo qui sotto, con 13 € e 16 €, descrive la regola del supplemento: i
 numeri sono quelli di prima del 29/11.*
 
@@ -5465,6 +5569,11 @@ niente.*
 
 #### I GUSTI DEI DOLCI — limite accettato (Andrea, 27/08/2026)
 
+⚠️ **(v101) Distinzione:** dal 27/12 i gusti dei dolci si **accendono e
+spengono** dal riquadro Varianti (§17). Restano non **modificabili**: nome,
+prezzo e posizione di un gusto non si cambiano dal pannello, come scritto qui
+sotto.
+
 **I gusti dei dolci NON si modificano dal pannello.** Il salvataggio delle
 opzioni rifiuterà **sempre** quei due articoli, perché le loro chiavi non sono
 fra le quattro proteine ammesse. *Rumoroso, quindi innocuo: e per **(KK)** se
@@ -6044,6 +6153,12 @@ un'esecuzione al giorno), che gira in orario sicuro prima di qualunque
 apertura possibile. Lo staff può comunque segnare di nuovo esaurito un
 prodotto durante la giornata in qualsiasi momento — questo reset avviene
 solo una volta, la mattina.
+
+⚠️ **(v101) Ora e rotta, verificate da Code il 18/12:** Vercel Cron `0 8 * * *`
+(08:00 UTC, le 09:00 in Italia d'inverno), rotta
+`app/api/cron/reset-availability/route.js` righe 20-23. Fa solo
+`products.update({ is_available: true }).eq("is_available", false)`: **non tocca
+`is_in_menu` né le scelte degli articoli**, quindi nemmeno le Varianti (§17).
 
 ### Fase 3 — generazione dello `slug` (decisioni di Andrea del 04/08/2026, vincolanti)
 

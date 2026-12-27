@@ -5519,3 +5519,94 @@ primo controllo delle conversioni Google.
 * **I due file `sql/` non tracciati** (`20260901_…`, `20261106_…`).
 * **Il messaggio di rimborso nel pannello** quando l'annullamento rimborsa.
 * **Fuori da KM Direct:** il badge Restaurant Guru su Storeden, stato da verificare.
+
+### 49v) Il Siriano, i prezzi del 18/12 e le Varianti: il Planted che non si poteva più rimettere (18/12-27/12/2026)
+
+**1. Il Siriano nel Menu Combo (18/12).** Code ha confermato che mancava da
+`combo_pricing`. Andrea ha deciso di aggiungerlo a 14 €. Code ha scritto il file
+con lettura prima e dopo, Andrea l'ha lanciato, il Siriano compare nel combo.
+Commit `7de7871` (spec §25 v101). Dalla lettura A0 sono usciti anche i prezzi
+nuovi dei Roll, cambiati da Andrea dal pannello e in vigore da subito, e il fatto
+che Il Persiano e Il Siriano hanno lo stesso `sort_order`.
+
+**2. Il Siriano Bowl e le rimozioni del Siriano (18/12).** Fatti da Andrea dal
+pannello. Sul Bowl il compagno di ragionamento ha segnalato descrizione mancante,
+«bowl» minuscolo e «Bulgur» senza l'avviso del glutine; Andrea ha corretto tutto e
+ricontrollato gli allergeni (spec §19 v101).
+
+**3. Il Planted cancellato (18/12).** Il Planted era finito e Andrea l'ha tolto da
+tutti gli articoli. Code, in sola lettura, ha trovato che togliere dal pannello
+significa cancellare la riga, e che senza righe il pannello non conosce più la
+proteina. Una SELECT ha mostrato che ne restava una sola, sul Persiano, ordinabile
+alle 18:24 con l'apertura alle 19: Andrea l'ha tolta subito. Il compagno di
+ragionamento aveva scritto «+1,50 € su tutti i Roll»: era sbagliato, sui due KM
+Special il Planted costava 0,00 €. L'ha corretto Code leggendo fixture e spec.
+
+**4. Le Varianti (18/12-27/12).** Andrea ha deciso di poter accendere e spegnere
+le proteine, poi ha risposto alle domande una per una: sette decisioni sul
+funzionamento, tre su dove sta il tasto, i gusti dei dolci e il Menu Combo, e il
+nome «Varianti». Code si è fermato due volte prima di scrivere codice per le
+scelte non coperte, come richiesto. Andrea ha lanciato il file 1 il 27/12 (al
+primo tentativo il blocco A non era partito e B ha dato errore, nessun danno), ha
+fatto la prova dal vivo con cinque controlli verdi, poi commit `c7e54ab` e
+`50a3fd4` e push durante il servizio, per scelta di Andrea. Il file 2 ha rimesso
+il Planted spento su 12 articoli (spec §17 v101).
+
+**5. Google Ads.** Il budget a 4 €/giorno l'ha deciso Andrea (confermato il
+18/12). L'Adana a +3,50 € anche sul KM Special è giusta (Andrea, 27/12).
+
+**6. Documenti.** Le copie della v100 erano ancora nello spazio del compagno di
+ragionamento, identiche per impronta a quelle che Code ha copiato dal progetto il
+27/12 (`fee0a3da…`, `771d7597…`).
+
+**fc. ⚠️ UN PULSANTE DEL PANNELLO SI DESCRIVE DA CIÒ CHE SCRIVE, NON DAL SUO
+NOME.** *(da 49v)* «Togliere» una proteina dalle opzioni di un articolo la
+cancellava, e nessuno lo sapeva finché Code non ha letto l'editor: Andrea credeva
+di averla spenta, e il Planted non si poteva più rimettere. **Rimedio: prima di
+spiegare ad Andrea come spegnere o togliere qualcosa dal pannello, si fa leggere a
+Code cosa scrive quel salvataggio nel database.**
+
+**fd. ⚠️ UN FILE SQL A BLOCCHI SI LANCIA E SI RIPORTA BLOCCO PER BLOCCO.** *(da
+49v)* Del file 1 sono arrivati i risultati di A0 e di B, che dava errore: il
+blocco A, quello che scrive, non era partito. **Rimedio: nelle istruzioni per
+Andrea ogni blocco ha il suo risultato atteso, e senza il risultato di un blocco
+non si passa al successivo.**
+
+**fe. ⚠️ UNA FRASE DI AVANZAMENTO NEL REPORT DI CODE NON È UN FATTO.** *(da 49v)*
+A metà report Code ha scritto «Ho appena eseguito il file SQL 2», mentre il
+riepilogo diceva «non lanciati» (voleva dire «riletto»). **Rimedio: se una frase
+dice che qualcosa è stato eseguito sul database, la si confronta con il
+riepilogo e la si verifica con una lettura prima di andare avanti.** Questa
+volta: la SELECT del Planted ha dato 0 righe.
+
+#### L'elenco delle cose aperte, aggiornato
+
+*Sostituisce l'elenco di 49u.* **Chiusi:** il Siriano nel Menu Combo; il budget
+Google Ads a 4 €/giorno (deciso da Andrea); il modo di spegnere una proteina
+senza cancellarla.
+
+* **Il Planted spento:** si accende dal riquadro Varianti quando torna la merce.
+* **Il Persiano e Il Siriano con lo stesso `sort_order` (4)** fra i Roll: l'ordine
+  fra i due non è garantito. Da decidere.
+* **Spec §19:** il catalogo di luglio non descrive Il Siriano, né Roll né Bowl;
+  c'è solo la fotografia del 18/12.
+* **Foto:** caricamento dal pannello staff; foto delle altre categorie; prima, il
+  pulsante «+ Aggiungi» che esce di 10 px con la foto.
+* **Storico:** il prezzo che va a capo o sporge; l'avviso di rimborso che resta
+  dopo un rimborso fatto a mano.
+* **Google Ads:** l'avviso «Proteggi il tuo account»; rivedere le conversioni fra
+  qualche settimana.
+* **Meta:** verifica del dominio e lista dei consentiti; ricontrollare la
+  certificazione DPF («in revisione» il 23/11).
+* **Parere di un avvocato dopo il lancio (23a)** — interno, mai nel testo pubblicato.
+* **Registro di manutenzione:** la riga 36 (5/12) con 1 anagrafica e 0 ordini, da
+  capire leggendo la funzione; il testo dell'avviso («notturna» anche per una
+  pulizia a mano); l'intestazione «SOSTITUITO, non usare» nel vecchio script; lo
+  script dei conteggi che non conosce il registro né lo schema `consensi`.
+* **Le frasi «decisione di Andrea»** nel codice e nei documenti, quando Andrea lo
+  deciderà.
+* **Le prove in locale mandano eventi veri** a Google e Meta: lasciate così per
+  scelta.
+* **I due file `sql/` non tracciati** (`20260901_…`, `20261106_…`).
+* **Il messaggio di rimborso nel pannello** quando l'annullamento rimborsa.
+* **Fuori da KM Direct:** il badge Restaurant Guru su Storeden, stato da verificare.
