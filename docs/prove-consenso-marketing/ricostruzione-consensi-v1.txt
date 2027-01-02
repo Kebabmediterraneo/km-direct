@@ -1,0 +1,138 @@
+RICOSTRUZIONE DEI CONSENSI MARKETING RACCOLTI CON LA CASELLA v1
+KM Direct - Fame S.r.l. - documento preparato il 02/01/2027
+
+Questo documento non contiene dati personali di clienti.
+
+
+1. DA DOVE VENGONO LE INFORMAZIONI
+
+- Testi e caselle: dalla storia del codice del sito (git). Fra parentesi il
+  commit, cioè la sigla della versione del codice.
+- Date di pubblicazione: sono quelle dell'invio del codice a GitHub, registrate
+  sul Mac di lavoro. Il momento esatto in cui ogni versione è andata online su
+  Vercel non è stato verificato.
+- Conteggi: da un'interrogazione di sola lettura lanciata da Andrea sul
+  database il 02/01/2027.
+- Gli orari sono italiani.
+
+
+2. LA CASELLA MARKETING v1
+
+Testo esatto, mai cambiato finché è rimasta in uso:
+  «Sì, voglio ricevere novità, offerte e comunicazioni da KM Kebab Mediterraneo.»
+
+Periodi:
+- 11/07/2026, 00:07 (a166c65): nasce la casella. Il pagamento non era ancora
+  attivo e il consenso non veniva salvato.
+- 11/07/2026, 09:59 (892bd39): stessa casella; da qui il consenso viene salvato.
+- 03/11/2026, 20:14 (a00127d): la casella v1 viene sostituita dalla v2.
+
+La v2 porta nei documenti la data del 12/10/2026, giorno in cui è stata scritta,
+ma è stata pubblicata solo il 03/11/2026. Fino ad allora il codice pubblicato
+mostrava la v1.
+
+Com'era la casella:
+- facoltativa: non era fra le condizioni che accendono il pulsante «Paga ora»;
+- separata: aveva una casella propria, distinta da quella della privacy;
+- non preselezionata: partiva sempre vuota;
+- posizione: nel checkout, dopo i dati del cliente, sotto la casella privacy e
+  sopra quella dei 18 anni, che compariva solo con le birre.
+
+Testo della v2, per confronto:
+  «Sì, voglio ricevere via email novità, sconti e promozioni riservate da KM
+  Kebab Mediterraneo.»
+
+
+3. LA CASELLA PRIVACY, SUBITO SOPRA
+
+- dall'11/07/2026 (a166c65):
+  «Dichiaro di aver letto l'informativa privacy.» Nessun collegamento.
+- dal 04/08/2026 (c69642e):
+  stesso testo; «informativa privacy» apre la pagina /privacy in una nuova
+  scheda.
+- dall'11/08/2026 (2ea4a8e):
+  «Dichiaro di aver letto l'informativa privacy. (OBBLIGATORIO)», con lo stesso
+  collegamento.
+- dal 23/11/2026 (24b1466):
+  «Ho preso visione dell'informativa privacy. (OBBLIGATORIO)», con lo stesso
+  collegamento.
+
+
+4. L'INFORMATIVA PUBBLICATA
+
+- dall'11/07/2026 al 04/08/2026: nessuna pagina /privacy nel sito.
+- dal 04/08/2026, 10:32, al 23/11/2026, 16:43:
+  «Versione 1.2 — 3 agosto 2026» (c69642e).
+- dal 23/11/2026, 16:43:
+  «Versione 1.3 — 23 novembre 2026» (24b1466, f150df3).
+
+Nella storia del codice non ci sono una v1.0 né una v1.1.
+
+Il testo completo della v1.2 è nel file «informativa-v1.2-testo.txt». Il punto
+sulle comunicazioni commerciali è il 3.5. Sui canali diceva:
+  «Le comunicazioni possono essere inviate ai recapiti forniti dal cliente,
+  tramite e-mail, SMS o messaggistica istantanea quale WhatsApp.»
+Nella v1.3 la frase è diventata:
+  «Le comunicazioni sono inviate all'indirizzo e-mail fornito dal cliente.»
+
+
+5. CHE COSA VENIVA SALVATO
+
+Nella scheda del cliente, dall'11/07/2026 (892bd39):
+- consenso sì o no;
+- data e ora del consenso;
+- versione del testo della casella («v1»);
+- data e ora della dichiarazione sull'informativa.
+
+Non venivano salvati il testo della casella né la versione dell'informativa: si
+ricavano dalla data e dalla storia del codice.
+
+- Fino all'11/09/2026, se il cliente ordinava di nuovo senza spuntare la
+  casella, si cancellavano anche data e versione del consenso precedente.
+- Dall'11/09/2026 (28afa93) data e versione dell'ultimo consenso restano.
+- Il 01/09/2026 sono stati cancellati tutti i clienti e gli ordini presenti
+  fino a quel giorno.
+
+
+6. I CONTEGGI DEL 02/01/2027
+
+- consensi marketing accesi: 8
+- con la casella v1: 3
+- con la casella v2: 5
+- con almeno un ordine pagato: tutti e 8
+- con data precedente al 04/08/2026 (informativa non ancora online): nessuno
+- con data precedente al 01/09/2026: nessuno
+
+Quindi i 3 consensi v1 sono stati dati quando la v1.2 era già pubblicata e
+collegata dalla casella privacy.
+
+I conteggi sono per scheda cliente, cioè per numero di telefono. L'interrogazione
+è in sql/20270102_consensi_marketing_conteggi_sola_lettura.sql.
+
+
+7. LE REVOCHE
+
+Il 02/01/2027 Andrea ha controllato le caselle di posta del locale: non è
+arrivata nessuna revoca.
+
+
+8. LE DUE FOTO
+
+Le foto NON sono state scattate a ottobre 2026. Sono una ricostruzione fatta il
+02/01/2027, rimettendo in funzione su un computer il codice in vigore allora.
+
+- Commit usato: 9c00b74aa5cded343d3ffaff9fcb9bec1201ec1b, pubblicato
+  l'11/09/2026 alle 11:08 e rimasto in vigore fino al 03/11/2026 alle 20:14.
+- Il codice del sito non è stato modificato.
+- Menu e orari arrivavano da un archivio finto: «Articolo di prova» a 10 €,
+  ritiro al locale. Nessun collegamento al database o ai pagamenti veri.
+- Schermo largo 390 punti, come un telefono.
+
+foto-1-checkout-ottobre-2026.png
+  Il checkout appena aperto, senza toccare niente: casella privacy con il
+  collegamento, casella marketing vuota, pulsante «Paga ora» spento perché
+  mancano i dati obbligatori.
+
+foto-2-informativa-v1.2-punto-3.5.png
+  La pagina /privacy, versione 1.2, al punto 3.5. La foto è più alta di uno
+  schermo di telefono, per far vedere il punto intero.
