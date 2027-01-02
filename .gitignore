@@ -36,3 +36,6 @@ next-env.d.ts
 
 # claude code
 .claude/
+
+# elenco clienti con dati personali: mai in git (Andrea, 02/01/2027)
+/sql/20270102_revoche_marketing_3_elenco_clienti_DATI_PERSONALI.sql
